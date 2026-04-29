@@ -1,0 +1,32 @@
+# Secrets
+.env*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Data — runtime files, not source code
+data/
+documents/
+
+# Docker
+*.dockerignore
+
+# ML model caches (baked into Docker image, not committed)
+models/
+
+# Node (leftover from JS prototype)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

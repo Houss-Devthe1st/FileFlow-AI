@@ -1,0 +1,17 @@
+{
+  "name": "fileflow-ai",
+  "version": "1.0.0",
+  "description": "AI document agent for PDFs and Excel files using Claude tool-calling",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "multer": "^2.1.1",
+    "openai": "^6.34.0",
+    "pdf-parse": "^1.1.1"
+  }
+}

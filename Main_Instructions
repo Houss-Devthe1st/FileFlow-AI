@@ -1,0 +1,7 @@
+Build an AI agent that processes a folder of project documents (PDFs and Excel files) and answers questions about their content. Specifically, the agent should:
+
+- Read all PDF and Excel files in a given folder
+- Accept user questions in natural language (CLI or simple web interface - your choice)
+- Use an LLM with tool/function calling to answer questions such as: "List all cost items above SAR 1 million in these BOQs," "Summarize the scope of work in this contract," or "Extract all dates and deliverables from these documents"
+- Return structured, accurate answers with references to the source document
+- Handle edge cases gracefully (corrupt files, empty folders, very large documents)
