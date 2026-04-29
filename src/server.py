@@ -181,7 +181,7 @@ async def upload(
         raise HTTPException(
             status_code=400,
             detail=f"No valid files uploaded. Rejected: {', '.join(rejected)}. "
-                   "Supported formats: PDF, DOCX, PPTX, XLSX, XLS.",
+                   "Supported formats: PDF, DOCX, PPTX, XLSX, XLS, TXT.",
         )
 
     job_id = str(uuid.uuid4())

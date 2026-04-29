@@ -8,9 +8,13 @@ services:
       - DOCS_DIR=/app/documents
       - DB_PATH=/app/data/fileflow.db
       - CHROMA_DIR=/app/data/chromadb
+      - PYTHONDONTWRITEBYTECODE=1
     volumes:
       - ./documents:/app/documents
       - ./data:/app/data
+      - ./public:/app/public
+      - ./src:/app/src
+    command: uvicorn src.server:app --host 0.0.0.0 --port 3000 --reload
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/health')"]
       interval: 30s

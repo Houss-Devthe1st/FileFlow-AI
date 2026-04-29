@@ -1,4 +1,6 @@
-FROM python:3.11-slim-bullseye
+# FROM python:3.11-slim-bullseye
+
+FROM python:3.11-bullseye
 
 WORKDIR /app
 
@@ -13,6 +15,9 @@ RUN pip install --no-cache-dir --timeout 300 -r requirements.txt
 # These layers are cached as long as requirements.txt doesn't change.
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 RUN python -c "from docling.document_converter import DocumentConverter; DocumentConverter()"
+
+# libxcb1 is required by Docling's PDF rendering pipeline even in headless mode
+RUN apt-get update && apt-get install -y --no-install-recommends libxcb1 && rm -rf /var/lib/apt/lists/*
 
 # Application code — changes most often, keep last for layer cache efficiency
 COPY src/ ./src/

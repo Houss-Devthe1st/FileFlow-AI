@@ -17,7 +17,7 @@ DOCS_DIR   = Path(os.getenv("DOCS_DIR",   str(_BASE / "documents")))
 DB_PATH    = Path(os.getenv("DB_PATH",    str(_BASE / "data" / "fileflow.db")))
 CHROMA_DIR = Path(os.getenv("CHROMA_DIR", str(_BASE / "data" / "chromadb")))
 
-SUPPORTED_EXTS = {".pdf", ".docx", ".pptx", ".xlsx", ".xls"}
+SUPPORTED_EXTS = {".pdf", ".docx", ".pptx", ".xlsx", ".xls", ".txt"}
 
 _chroma_collection = None
 
@@ -284,6 +284,38 @@ def _parse_docling(
     return file_chunks, file_tables, "\n".join(outline_parts)
 
 
+# ── Plain text parsing ────────────────────────────────────────────────────────
+
+def _parse_text(
+    filepath: Path,
+) -> tuple[list[dict], list[tuple[str, str]], str]:
+    text = filepath.read_text(encoding="utf-8", errors="replace")
+
+    MAX_CHARS = 1500
+    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+
+    chunks: list[str] = []
+    buffer = ""
+    for para in paragraphs:
+        if len(buffer) + len(para) + 2 <= MAX_CHARS:
+            buffer = (buffer + "\n\n" + para).strip()
+        else:
+            if buffer:
+                chunks.append(buffer)
+            if len(para) > MAX_CHARS:
+                for i in range(0, len(para), MAX_CHARS):
+                    chunks.append(para[i:i + MAX_CHARS])
+                buffer = ""
+            else:
+                buffer = para
+    if buffer:
+        chunks.append(buffer)
+
+    file_chunks = [{"page_ref": "", "headings": "", "text": c} for c in chunks]
+    outline = text.split("\n")[0].strip()[:120] if text.strip() else ""
+    return file_chunks, [], outline
+
+
 # ── Excel parsing (openpyxl) ──────────────────────────────────────────────────
 
 def _cell_str(val) -> str:
@@ -372,6 +404,8 @@ def index_file(
             file_chunks, file_tables, outline = _parse_docling(filepath, _log)
         elif ext in {".xlsx", ".xls"}:
             file_chunks, file_tables, outline = _parse_excel(filepath)
+        elif ext == ".txt":
+            file_chunks, file_tables, outline = _parse_text(filepath)
         else:
             conn.close()
             return {"status": "error", "chunks": 0, "tables": 0, "error": f"Unsupported: {ext}"}
